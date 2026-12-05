@@ -1,0 +1,266 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOGA GAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#120a1f;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:16px}
+main{max-width:720px;margin:auto}
+h1{font-size:2.6rem;margin:8px 0;color:#ffd23f;text-shadow:3px 3px #ee4266;letter-spacing:3px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;margin:5px;background:#ee4266;color:#fff;cursor:pointer}
+button.alt{background:#3b2a5c}
+button.on{background:#ffd23f;color:#120a1f}
+button:disabled{opacity:.4}
+input{font:inherit;padding:10px;border-radius:10px;border:0;max-width:100%}
+section{background:#1f1433;border-radius:18px;padding:16px;margin:14px 0}
+.big{font-size:1.6rem;font-weight:800;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+.cards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.card{width:140px;height:190px;font-size:2.5rem;background:linear-gradient(135deg,#6a2c91,#ee4266)}
+.film{font-size:1.4rem}
+a{color:#ffd23f}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>DOGA GAME</h1>
+<p>Bon film ou nanar ? Tente ta chance.</p>
+<button id="tab1" class="on">🎰 Quitte ou double</button>
+<button id="tab2" class="alt">🔮 Le Devin</button>
+
+<div id="game">
+<section>
+<div class="big" id="draw">Prêt ?</div>
+<button id="spin">Lancer le tirage</button>
+<div id="stage"></div>
+</section>
+<section>
+<h3>Chat Twitch</h3>
+<input id="chan" placeholder="nom de ta chaîne">
+<button id="connect" class="alt">Connecter</button>
+<p id="status">Non connecté</p>
+</section>
+<section>
+<h3>Ta liste IMDb (facultatif)</h3>
+<p>Importe un export CSV d'une liste IMDb pour l'ajouter aux tirages.</p>
+<input type="file" id="csv" accept=".csv">
+<p id="csvmsg"></p>
+</section>
+</div>
+
+<div id="devin" hidden><section id="aki"></section></div>
+</main>
+<script>
+// Titre|année|genre|thème|bon(1)/nanar(0)|L léger S sombre|A action C calme|R réel I imaginaire|T twist D direct
+const RAW=`Inception|2010|Science-fiction|Rêves|1|SAIT
+Interstellar|2014|Science-fiction|Espace|1|SCIT
+Matrix|1999|Science-fiction|Réalité virtuelle|1|SAIT
+Retour vers le futur|1985|Science-fiction|Voyage dans le temps|1|LAID
+Alien|1979|Horreur|Espace|1|SCID
+Blade Runner|1982|Science-fiction|Robots|1|SCIT
+E.T. l'extra-terrestre|1982|Science-fiction|Amitié|1|LCID
+Edge of Tomorrow|2014|Science-fiction|Voyage dans le temps|1|LAIT
+Le Seigneur des anneaux : La Communauté de l'anneau|2001|Fantasy|Quête|1|SAID
+Le Voyage de Chihiro|2001|Animation|Magie|1|LCID
+Spider-Man: New Generation|2018|Animation|Super-héros|1|LAID
+Toy Story|1995|Animation|Amitié|1|LAID
+Coco|2017|Animation|Famille|1|LCIT
+Vice-versa|2015|Animation|Famille|1|LCID
+Shrek|2001|Animation|Quête|1|LAID
+Princess Bride|1987|Fantasy|Amour|1|LAID
+Big Fish|2003|Fantasy|Famille|1|LCIT
+Un jour sans fin|1993|Comédie|Voyage dans le temps|1|LCID
+Intouchables|2011|Comédie|Amitié|1|LCRD
+Le Dîner de cons|1998|Comédie|Quiproquo|1|LCRD
+La Cité de la peur|1994|Comédie|Parodie|1|LCRD
+OSS 117 : Le Caire, nid d'espions|2006|Comédie|Espionnage|1|LARD
+Hot Fuzz|2007|Comédie|Enquête|1|LART
+The Grand Budapest Hotel|2014|Comédie|Enquête|1|LART
+Les Visiteurs|1993|Comédie|Voyage dans le temps|1|LAID
+Mad Max: Fury Road|2015|Action|Survie|1|SAID
+Die Hard|1988|Action|Braquage|1|LARD
+Gladiator|2000|Action|Vengeance|1|SARD
+John Wick|2014|Action|Vengeance|1|SARD
+Les Aventuriers de l'arche perdue|1981|Aventure|Quête|1|LAID
+Jurassic Park|1993|Aventure|Survie|1|LAID
+Heat|1995|Thriller|Braquage|1|SARD
+Ocean's Eleven|2001|Thriller|Braquage|1|LART
+Seven|1995|Thriller|Enquête|1|SCRT
+Usual Suspects|1995|Thriller|Enquête|1|SCRT
+Parasite|2019|Thriller|Famille|1|SCRT
+Gone Girl|2014|Thriller|Amour|1|SCRT
+Le Prestige|2006|Thriller|Vengeance|1|SCIT
+Shutter Island|2010|Thriller|Folie|1|SCRT
+Fight Club|1999|Drame|Folie|1|SART
+Forrest Gump|1994|Drame|Destin|1|LCRD
+La Haine|1995|Drame|Banlieue|1|SCRD
+Les Évadés|1994|Drame|Prison|1|SCRT
+Whiplash|2014|Drame|Musique|1|SARD
+Titanic|1997|Romance|Amour|1|SCRD
+Le Fabuleux Destin d'Amélie Poulain|2001|Romance|Destin|1|LCRD
+La La Land|2016|Romance|Musique|1|LCRD
+Shining|1980|Horreur|Folie|1|SCID
+Get Out|2017|Horreur|Famille|1|SCRT
+Sixième Sens|1999|Horreur|Fantômes|1|SCIT
+Sans un bruit|2018|Horreur|Survie|1|SAID
+The Room|2003|Drame|Amour|0|SCRD
+Sharknado|2013|Action|Survie|0|LAID
+Birdemic|2010|Horreur|Survie|0|SAID
+Troll 2|1990|Horreur|Magie|0|LCIT
+Plan 9 from Outer Space|1957|Science-fiction|Espace|0|LCID
+Catwoman|2004|Action|Super-héros|0|LAID
+Batman et Robin|1997|Action|Super-héros|0|LAID
+Battlefield Earth|2000|Science-fiction|Survie|0|SAID
+Cats|2019|Fantasy|Musique|0|LCID`;
+let FILMS=RAW.split('\n').map(l=>{const [t,y,g,th,q,f]=l.split('|');return{t,y:+y,g,th,q:+q,f}});
+
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent&&parent.appendChild(e);return e}
+function btn(text,parent,fn,cls){const b=el('button',text,parent,cls);b.onclick=fn;return b}
+function filmView(f,parent){const d=el('div','',parent);el('p',`${f.q===0?'💩':'🎬'} ${f.t}${f.y?' ('+f.y+')':''}`,d,'film');el('p',`${f.g} · ${f.th}`,d);
+ const a=el('a','Voir sur IMDb',d);a.target='_blank';a.rel='noopener';a.href=f.id?`https://www.imdb.com/title/${f.id}/`:`https://www.imdb.com/find/?q=${encodeURIComponent(f.t)}`}
+
+async function roll(target,values,final){for(let i=0;i<18;i++){target.textContent=rnd(values);await sleep(50+i*9)}target.textContent=final}
+
+let pool=FILMS;
+$('spin').onclick=async()=>{
+ $('spin').disabled=true;$('stage').replaceChildren();stopVote();
+ const r=Math.random();
+ let type=r<.07?'doga':r<.14?'viewer':r<.57?'g':'th';
+ let label,value;
+ if(type==='doga')label='👑 RARE : DOGA CHOISIT';
+ else if(type==='viewer')label='💜 RARE : LE VIEWER CHOISIT';
+ else{value=rnd([...new Set(FILMS.map(f=>f[type]))]);label=(type==='g'?'Genre : ':'Thème : ')+value}
+ await roll($('draw'),[...new Set(FILMS.flatMap(f=>[f.g,f.th])),'👑 Doga','💜 Viewers'],label);
+ $('spin').disabled=false;
+ if(type==='doga')return dogaPick();
+ if(type==='viewer')return viewerPick();
+ pool=FILMS.filter(f=>f[type]===value);
+ secretCards(pool);
+};
+
+function secretCards(list){
+ const s=$('stage');s.replaceChildren();
+ el('p','Choisis une carte secrète',s);
+ let two=mix(list).slice(0,2);
+ if(two.length<2)two.push(rnd(FILMS.filter(f=>f!==two[0])));
+ const row=el('div','',s,'cards');
+ two.forEach(f=>btn('❓',row,()=>decide(f),'card'));
+}
+function final(f,msg){const s=$('stage');s.replaceChildren();el('h2',msg,s);filmView(f,s)}
+function decide(f){
+ const s=$('stage');s.replaceChildren();filmView(f,s);
+ btn('✋ Je reste',s,()=>final(f,'Verrouillé !'));
+ btn('🔥 Je double',s,()=>double(f));
+ btn('🎡 La roue des 5',s,()=>wheel5(f));
+}
+// Quitte ou double : 50 % choix entre 2 bons films, 50 % nanar imposé
+function double(old){
+ const s=$('stage');s.replaceChildren();
+ const good=mix(FILMS.filter(f=>f.q!==0&&f!==old));
+ if(Math.random()<.5){el('h2','GAGNÉ ! Choisis ton film',s);good.slice(0,2).forEach(f=>{filmView(f,s);btn('Je prends',s,()=>final(f,'Bonne soirée !'))})}
+ else final(rnd(FILMS.filter(f=>f.q===0)),'PERDU ! Nanar obligatoire 💀');
+}
+async function wheel5(old){
+ const s=$('stage');s.replaceChildren();
+ const bad=rnd(FILMS.filter(f=>f.q===0&&f!==old));
+ const five=mix([bad,...mix(FILMS.filter(f=>f!==old&&f!==bad)).slice(0,4)]);
+ el('h2','La roue des 5',s);
+ const rows=five.map(f=>btn(f.t,s,null,'alt'));
+ rows.forEach(b=>{b.style.display='block';b.style.width='100%'});
+ const win=Math.floor(Math.random()*5);
+ for(let i=0;i<=20+win;i++){rows.forEach((b,j)=>b.className=j===i%5?'on':'alt');await sleep(60+i*8);if(!s.contains(rows[0]))return}
+ await sleep(900);if(s.contains(rows[0]))final(five[win],'La roue a parlé !');
+}
+function dogaPick(){
+ const s=$('stage');s.replaceChildren();el('p','Doga, à toi de choisir.',s);
+ const i=el('input','',s);i.placeholder='Titre du film';
+ btn('Valider',s,()=>{const t=i.value.trim();if(t)final({t,g:'Choix de Doga',th:'Rare'},'👑 Doga a choisi')});
+ el('p','Ou parmi ces trois :',s);
+ mix(FILMS).slice(0,3).forEach(f=>btn(f.t,s,()=>final(f,'👑 Doga a choisi'),'alt'));
+}
+
+// ---- Twitch (lecture anonyme du chat, aucun mot de passe) ----
+let ws=null,onChat=null;
+function stopVote(){onChat=null}
+$('connect').onclick=()=>{
+ const c=$('chan').value.trim().toLowerCase().replace(/^.*twitch\.tv\//,'').replace(/[^a-z0-9_]/g,'');
+ if(!c)return;
+ if(ws){ws.onclose=null;ws.close()}
+ $('status').textContent='Connexion…';
+ const sock=ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+ sock.onopen=()=>{sock.send('NICK justinfan'+Math.floor(Math.random()*1e5));sock.send('JOIN #'+c)};
+ sock.onmessage=e=>e.data.split('\r\n').forEach(line=>{
+  if(line.startsWith('PING'))return sock.send('PONG :tmi.twitch.tv');
+  if(line.includes(' JOIN #'))$('status').textContent='✅ Connecté à '+c;
+  const m=line.match(/^(?:@\S+ )?:(\w+)!\S+ PRIVMSG #\w+ :(.*)$/);
+  if(m&&onChat)onChat(m[1],m[2].trim().toLowerCase());
+ });
+ sock.onclose=()=>$('status').textContent='Déconnecté';
+};
+function viewerPick(){
+ const s=$('stage');s.replaceChildren();
+ if(!ws||ws.readyState!==1){el('p','Connecte le chat Twitch (plus bas), puis ouvre les paris.',s);btn('Réessayer',s,viewerPick);return}
+ const players=new Set();
+ el('h2','Écrivez !pari dans le chat',s);
+ const n=el('p','0 joueur',s);
+ onChat=(u,msg)=>{if(msg==='!pari'){players.add(u);n.textContent=players.size+' joueur(s)'}};
+ btn('Tirer un joueur au sort',s,()=>{
+  if(!players.size){n.textContent='Personne pour le moment, attends un !pari';return}
+  const u=rnd([...players]),opts=mix(FILMS).slice(0,3);
+  s.replaceChildren();el('h2',`🎉 ${u}, tape !1, !2 ou !3`,s);
+  opts.forEach((f,i)=>el('p',`!${i+1} → ${f.t}`,s,'film'));
+  onChat=(who,msg)=>{const m=msg.match(/^!([123])$/);if(who===u&&m){stopVote();final(opts[m[1]-1],`💜 ${u} a choisi`)}};
+  btn('Retirer un autre joueur',s,viewerPick,'alt');
+ });
+}
+
+// ---- Import CSV IMDb ----
+function parseCSV(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];
+ if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+ else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=x}
+ if(c||r.length){r.push(c);R.push(r)}return R}
+$('csv').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const [head,...rows]=parseCSV((await file.text()).replace(/^\uFEFF/,''));
+ const col=n=>head.indexOf(n);let added=0;
+ if(col('Title')<0){$('csvmsg').textContent='Colonne "Title" introuvable.';return}
+ rows.forEach(r=>{const t=r[col('Title')];if(!t||FILMS.some(f=>f.t===t))return;
+  const note=parseFloat(r[col('IMDb Rating')]),id=r[col('Const')];
+  FILMS.push({t,y:+r[col('Year')]||0,g:(r[col('Genres')]||'Divers').split(',')[0].trim(),th:'Ma liste IMDb',q:note<5?0:1,id:/^tt\d+$/.test(id)?id:''});added++});
+ $('csvmsg').textContent=added+' film(s) ajouté(s).';
+};
+
+// ---- Le Devin ----
+const QUESTIONS=[
+ ['Quelle ambiance ?','😄 Légère','L','🌑 Sombre','S'],
+ ['Quel rythme ?','💥 Ça bouge','A','🕯️ On prend le temps','C'],
+ ['Quel univers ?','🌍 Réaliste','R','🐉 Imaginaire','I'],
+ ['Quelle époque ?','📼 Avant 2000','O','📱 2000 et après','N'],
+ ['Quelle histoire ?','🤯 Avec un retournement','T','➡️ Droit au but','D']];
+let ans=[],seen=[];
+function ask(){
+ const a=$('aki');a.replaceChildren();
+ if(ans.length<5){const q=QUESTIONS[ans.length];el('p',`Tour ${ans.length+1} / 5`,a);el('h2',q[0],a);
+  [[q[1],q[2]],[q[3],q[4]]].forEach(([label,v])=>btn(label,a,()=>{ans.push(v);ask()}));return}
+ // Seulement les bons films de la sélection intégrée (seuls à avoir les critères)
+ const scored=FILMS.filter(f=>f.f&&f.q&&!seen.includes(f)).map(f=>{const k=[f.f[0],f.f[1],f.f[2],f.y<2000?'O':'N',f.f[3]];return{f,s:k.filter((v,i)=>v===ans[i]).length}});
+ const best=Math.max(...scored.map(x=>x.s)),f=rnd(scored.filter(x=>x.s===best)).f;
+ seen.push(f);
+ el('h2','🔮 Le Devin a trouvé',a);filmView(f,a);el('p',`${best} critère(s) sur 5 respecté(s)`,a);
+ btn('Une autre idée',a,ask,'alt');btn('Recommencer',a,()=>{ans=[];seen=[];ask()});
+}
+function tab(devin){$('game').hidden=devin;$('devin').hidden=!devin;$('tab1').className=devin?'alt':'on';$('tab2').className=devin?'on':'alt'}
+$('tab1').onclick=()=>tab(false);$('tab2').onclick=()=>tab(true);
+ask();
+</script>
+</body>
+</html>
+
+</body></html>
