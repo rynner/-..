@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17120d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
 <title>DOGA GAME</title>
 <style>
 *{box-sizing:border-box}
@@ -82,10 +85,44 @@ body.lose{animation:shake .5s}
 code{background:#ffffff1c;border-radius:6px;padding:1px 6px;color:var(--gold)}
 main{max-width:1000px}
 </style>
+<style>
+/* ===== Identité visuelle « pirates » : bois sombre, or, brume ===== */
+:root{--pink:#b3202a;--gold:#e0b04a;--cyan:#6fd1c4;--bg:#14100c;--wood:#2a2118;--trim:#b88a3c}
+body{background:radial-gradient(ellipse 90% 45% at 50% 0,#6f8791aa 0,transparent 70%),linear-gradient(180deg,#34444c 0,#1c2225 34%,#16110d 100%);background-attachment:fixed;color:#f4ead2}
+body::before{background-image:radial-gradient(55% 38% at 18% 28%,#ffffff1c,transparent 70%),radial-gradient(50% 34% at 82% 55%,#ffffff14,transparent 70%),radial-gradient(60% 30% at 40% 85%,#ffffff10,transparent 70%);background-size:auto;animation:fog 38s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:130px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 118px,#00000066 118px 121px),linear-gradient(0deg,#3a2614cc,transparent)}
+@keyframes fog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+h1,h2,h3,.logo,.big{font-family:'Pirata One',Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:1px}
+h1{font-size:clamp(2.8rem,12vw,4.6rem);font-style:normal;color:#f2c862;background:linear-gradient(180deg,#fff0b8,#e0b04a 55%,#a8741a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #4a2208) drop-shadow(0 0 18px #e0b04a66);animation:none}
+h2{font-size:1.9rem}h3{font-size:1.45rem}
+.tag{color:#d8c9a4;font-style:italic}
+section{background:linear-gradient(165deg,#2d241aee,#17120dee);border:1px solid #b88a3c77;outline:1px solid #b88a3c33;outline-offset:-6px;border-radius:16px;box-shadow:0 12px 30px #000000667,inset 0 1px #ffe2a02a}
+button{background:linear-gradient(180deg,#c92f3a,#7d141c);border:1px solid #e0b04a;color:#fff4d6;box-shadow:0 4px 0 #3a0a0d,0 0 12px #b3202a44;text-shadow:0 1px 1px #0008}
+button.alt{background:linear-gradient(180deg,#3b4d63,#1e2b3b);border-color:#6a809b;box-shadow:0 4px 0 #0e1620}
+button.on{background:linear-gradient(180deg,#f4d37c,#c8902c);border-color:#fff0b0;color:#2a1a05;text-shadow:none;box-shadow:0 4px 0 #7a4f0a,0 0 18px #e0b04a77}
+input,textarea,select{border:2px solid var(--trim);background:#fbf3df;color:#2a1a05}
+code{background:#e0b04a22;color:#f2c862}
+.chip{background:#e0b04a1f;color:#f2d58a;border-color:#b88a3c99}
+.big{border:2px solid var(--trim);background:#00000040;color:#f2c862;text-shadow:0 2px 0 #000;font-size:2rem}
+.card{background:linear-gradient(150deg,#ecd6a2,#b98d4b);border:3px solid #6b3f1a;color:#5a2d0c;box-shadow:0 8px 18px #0008,inset 0 0 22px #6b3f1a66}
+#stopbar{border-color:#b3202a99}
+#banner{display:block;width:100%;max-height:300px;object-fit:cover;object-position:center 30%;border-radius:16px;border:2px solid var(--trim);box-shadow:0 12px 30px #000a;margin-bottom:14px}
+/* barre de menu */
+#nav{background:linear-gradient(180deg,#1b140eee,#120d09ee);border-bottom:2px solid #b88a3c}
+#nav .logo{font-size:1.6rem;letter-spacing:2px;font-style:normal}
+#nav .logo b{color:var(--gold)}
+#nav #links button{border:0;border-bottom:3px solid transparent;color:#d8c9a4;text-shadow:none}
+#nav #links button:hover{color:#fff4d6;border-bottom-color:#b88a3c}
+#nav #links button.on{color:#fff4d6;border-bottom-color:var(--gold)}
+#nav #links #tab7{border:0;color:#fff}
+#burger{border:0;color:#f2c862}
+@media (max-width:820px){#nav #links button{border-bottom:1px solid #b88a3c33}}
+.gcard h3{font-size:1.6rem}
+</style>
 </head>
 <body>
 <header id="nav"><div class="bar">
-<a class="logo" href="#" onclick="document.getElementById('tab0').click();return false">DOGA<b>GAME</b></a>
+<a class="logo" href="#" onclick="document.getElementById('tab0').click();return false">🏴‍☠️ DOGA<b>GAME</b></a>
 <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
 <nav id="links">
 <button id="tab0" class="on">Accueil</button>
@@ -99,11 +136,12 @@ main{max-width:1000px}
 </nav></div></header>
 <main>
 <h1>DOGA GAME</h1>
-<p class="tag">Bon film ou nanar ? Tente ta chance.</p>
+<p class="tag">Un coffre, deux cartes… trésor ou nanar ? Tente ta chance, matelot !</p>
 
 <section id="stopbar" style="padding:8px"><div id="pot"></div><div id="stopmsg" class="film"></div></section>
 <div id="home">
-<section style="text-align:left"><h2 style="margin-top:0">Bienvenue au DOGA GAME 🎬</h2><p>Un tirage de films où tu peux tomber sur un chef-d'œuvre ou sur un gros nanar. Choisis un jeu ci-dessous : chaque carte explique les règles.</p><p style="margin-bottom:0">Les commandes <code>!…</code> se tapent dans le chat Twitch connecté au site. L'onglet <b>Manuel</b> sert à gérer les films et les musiques.</p></section>
+<img id="banner" src="banniere.jpg" alt="" onerror="this.remove()">
+<section style="text-align:left"><h2 style="margin-top:0">Bienvenue à bord du DOGA GAME 🏴‍☠️</h2><p>Un coffre rempli de films où tu peux tomber sur un chef-d'œuvre ou sur un gros nanar. Choisis un jeu ci-dessous : chaque carte explique les règles.</p><p style="margin-bottom:0">Les commandes <code>!…</code> se tapent dans le chat Twitch connecté au site. L'onglet <b>Manuel</b> sert à gérer les films et les musiques.</p></section>
 <div class="games">
 <section class="gcard"><h3>🎰 Quitte ou double</h3><span class="chip">Solo + chat</span><ul><li>Lance le tirage : un <b>genre</b> ou un <b>thème</b> sort au hasard (parfois un tirage rare).</li><li>Choisis l'une des <b>2 cartes secrètes</b> : chacune cache un film.</li><li><b>Je reste</b> : tu gardes ce film.</li><li><b>Je double</b> : une chance sur deux d'avoir le choix entre 2 bons films… ou un nanar obligatoire.</li><li><b>La roue des 5</b> : 5 films dont au moins un nanar, la roue décide.</li><li><b>Rare 👑 Doga choisit</b> : Doga impose son film. <b>Rare 💜 Le viewer choisit</b> : le chat écrit <code>!pari</code>, un viewer est tiré au sort et choisit entre 3 films avec <code>!1</code>, <code>!2</code> ou <code>!3</code>.</li></ul><button data-go="tab1">Jouer</button></section>
 <section class="gcard"><h3>🔮 Le Devin</h3><span class="chip">Solo</span><ul><li>5 questions à deux choix, tirées au hasard parmi 18 (jamais la même partie).</li><li>Le Devin propose le film qui correspond au plus de tes réponses.</li><li>« Une autre idée » donne le film suivant le plus proche.</li></ul><button data-go="tab2">Jouer</button></section>
@@ -859,7 +897,7 @@ function secretCards(list){
  let two=mix(list).slice(0,2);
  if(two.length<2)two.push(rnd(FILMS.filter(f=>f!==two[0])));
  const row=el('div','',s,'cards');
- two.forEach(f=>btn('❓',row,()=>decide(f),'card'));
+ two.forEach(f=>btn('🗺️',row,()=>decide(f),'card'));
 }
 function final(f,msg){const s=$('stage');s.replaceChildren();el('h2',msg,s);filmView(f,s)}
 function decide(f){
@@ -1105,7 +1143,7 @@ function speedBox(parent){
  r.oninput=()=>{wheelDur=+r.value;try{localStorage.setItem('doga-wheel-dur',wheelDur)}catch(e){}show();document.querySelectorAll('.spdr').forEach(x=>x.value=wheelDur)};
  show();return d;
 }
-const COLORS=['#ee4266','#3bceac','#ffd23f','#6a2c91','#0ead69','#f77f00','#277da1','#d81159','#8ac926','#7b6cf6'];
+const COLORS=['#b3202a','#d9a441','#2f7f7a','#7a4a2b','#6fbf3a','#d62f7f','#2c4f86','#a8741a','#3a9a6b','#8e2c48'];
 function powersHome(){
  stopVote();powersPaid=new Set();const s=$('pw');s.replaceChildren();el('h2','⚡ Viewers Powers',s);
  el('p','10 films au hasard ou ta propre liste. 3 viewers tirés au sort reçoivent un pouvoir.',s);
@@ -1419,7 +1457,7 @@ ask();
   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len)}
  const win=()=>[523,659,784,1047].forEach((f,i)=>note(f,i*.11,.25));
  const lose=()=>[330,262,196,131].forEach((f,i)=>note(f,i*.16,.3,'sawtooth'));
- function confetti(){for(let i=0;i<60;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=['#ff3d81','#ffd23f','#35e0ff','#7dff6b'][i%4];c.style.animationDuration=1.5+Math.random()*2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+ function confetti(){for(let i=0;i<60;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=['#e0b04a','#b3202a','#6fd13a','#35c5e0','#e0307f'][i%5];c.style.borderRadius=i%3?'2px':'50%';c.style.animationDuration=1.5+Math.random()*2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
  // Musiques originales jouées en boucle : menu, ou suspense pendant les tirages
  let music=true,tense=0,step=0;
  try{music=localStorage.getItem('doga-music')!=='0'}catch(e){}
